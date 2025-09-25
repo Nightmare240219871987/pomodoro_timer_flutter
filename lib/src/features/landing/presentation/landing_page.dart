@@ -1,11 +1,14 @@
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/pomodoro_timer/presentation/pomodoro.dart';
 import 'package:pomodoro_timer_flutter/src/features/settings/presentation/settings.dart';
 import 'package:pomodoro_timer_flutter/src/features/task/presentation/task_page.dart';
 
+// ignore: must_be_immutable
 class LandingPage extends StatefulWidget {
-  const LandingPage({super.key});
+  AuthRepository auth;
+  LandingPage({super.key, required this.auth});
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -25,7 +28,17 @@ class _LandingPageState extends State<LandingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Pomodoro Timer")),
+      appBar: AppBar(
+        title: const Text("Pomodoro Timer"),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await widget.auth.signOut();
+            },
+            icon: Icon(Icons.logout),
+          ),
+        ],
+      ),
       body: IndexedStack(index: _currentPage, children: _pages),
       bottomNavigationBar: CurvedNavigationBar(
         onTap: (value) => setState(() {

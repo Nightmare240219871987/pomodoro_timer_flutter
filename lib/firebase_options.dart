@@ -83,4 +83,5 @@ class DefaultFirebaseOptions {
     authDomain: 'pomodorotimerflutter.firebaseapp.com',
     storageBucket: 'pomodorotimerflutter.firebasestorage.app',
   );
+
 }
