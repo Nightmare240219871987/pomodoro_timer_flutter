@@ -1,6 +1,7 @@
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/pomodoro_timer/presentation/pomodoro.dart';
 import 'package:pomodoro_timer_flutter/src/features/settings/presentation/settings.dart';
 import 'package:pomodoro_timer_flutter/src/features/task/presentation/task_page.dart';
@@ -8,7 +9,8 @@ import 'package:pomodoro_timer_flutter/src/features/task/presentation/task_page.
 // ignore: must_be_immutable
 class LandingPage extends StatefulWidget {
   AuthRepository auth;
-  LandingPage({super.key, required this.auth});
+  DatabaseRepository db;
+  LandingPage({super.key, required this.auth, required this.db});
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -20,7 +22,7 @@ class _LandingPageState extends State<LandingPage> {
   @override
   void initState() {
     _pages.add(Pomodoro());
-    _pages.add(TaskPage());
+    _pages.add(TaskPage(db: widget.db));
     _pages.add(Settings());
     super.initState();
   }
