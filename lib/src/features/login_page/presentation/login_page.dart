@@ -22,6 +22,9 @@ class _LoginPageState extends State<LoginPage> {
   final RegExp reUppercase = RegExp(r"[A-Z]");
   final RegExp reDigits = RegExp(r"\d");
 
+  bool ruledEmail = false;
+  bool ruledPassword = false;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -33,6 +36,7 @@ class _LoginPageState extends State<LoginPage> {
             Form(
               key: _formKey,
               child: Column(
+                spacing: 8,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text("Login"),
@@ -43,7 +47,7 @@ class _LoginPageState extends State<LoginPage> {
                       hintText: "Geben sie eine E-Mail ein.",
                     ),
                     controller: _emailCtrl,
-                    autovalidateMode: AutovalidateMode.always,
+                    onChanged: (value) => _formKey.currentState!.validate(),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return "Das Feld muss befüllt werden.";
@@ -51,6 +55,10 @@ class _LoginPageState extends State<LoginPage> {
                       if (!reEmail.hasMatch(value)) {
                         return "Es muss eine gültige E-Mail Adresse eingegeben werden.";
                       }
+                      setState(() {
+                        ruledEmail = true;
+                      });
+
                       return null;
                     },
                   ),
@@ -60,8 +68,9 @@ class _LoginPageState extends State<LoginPage> {
                       labelText: "Passwort",
                       hintText: "Geben sie ein Passwort ein.",
                     ),
+                    obscureText: true,
                     controller: _passwordCtrl,
-                    autovalidateMode: AutovalidateMode.always,
+                    onChanged: (value) => _formKey.currentState!.validate(),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return "Das Feld muss befüllt werden.";
@@ -78,22 +87,38 @@ class _LoginPageState extends State<LoginPage> {
                       if (!reUppercase.hasMatch(value)) {
                         return "Password muss große Buchstaben enhalten.";
                       }
-                      if (reDigits.hasMatch(value)) {
+                      if (!reDigits.hasMatch(value)) {
                         return "Password muss Zahlen enhalten.";
                       }
+                      setState(() {
+                        ruledPassword = true;
+                      });
+
                       return null;
                     },
                   ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       ElevatedButton(
-                        onPressed: () async {
-                          await widget.auth.signInWithEmailAndPassword(
-                            _emailCtrl.text,
-                            _passwordCtrl.text,
-                          );
-                        },
+                        onPressed: !ruledEmail && !ruledPassword == true
+                            ? null
+                            : () async {
+                                try {
+                                  await widget.auth.signInWithEmailAndPassword(
+                                    _emailCtrl.text,
+                                    _passwordCtrl.text,
+                                  );
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text("Login fehlgeschlagen."),
+                                      ),
+                                    );
+                                  }
+                                }
+                              },
                         child: const Text("Anmelden"),
                       ),
                       FilledButton(

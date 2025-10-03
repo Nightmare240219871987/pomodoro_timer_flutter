@@ -13,6 +13,7 @@ class RegisterPage extends StatefulWidget {
 class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _emailCtrl = TextEditingController();
   final TextEditingController _passwordCtrl = TextEditingController();
+  final TextEditingController _passwordReplyCtrl = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final RegExp reEmail = RegExp(r".*@.*\..*");
   final RegExp reSign = RegExp(r"[!@#\$%^&*()]");
@@ -33,6 +34,7 @@ class _RegisterPageState extends State<RegisterPage> {
             Form(
               key: _formKey,
               child: Column(
+                spacing: 8,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   TextFormField(
@@ -42,7 +44,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       hintText: "Geben sie eine E-Mail ein.",
                     ),
                     controller: _emailCtrl,
-                    autovalidateMode: AutovalidateMode.always,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return "Das Feld muss befüllt werden.";
@@ -59,8 +61,9 @@ class _RegisterPageState extends State<RegisterPage> {
                       labelText: "Passwort",
                       hintText: "Geben sie ein Passwort ein.",
                     ),
+                    obscureText: true,
                     controller: _passwordCtrl,
-                    autovalidateMode: AutovalidateMode.always,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
                         return "Das Feld muss befüllt werden.";
@@ -77,8 +80,45 @@ class _RegisterPageState extends State<RegisterPage> {
                       if (!reUppercase.hasMatch(value)) {
                         return "Password muss große Buchstaben enhalten.";
                       }
-                      if (reDigits.hasMatch(value)) {
+                      if (!reDigits.hasMatch(value)) {
                         return "Password muss Zahlen enhalten.";
+                      }
+                      if (_passwordCtrl.text != _passwordReplyCtrl.text) {
+                        return "die Passwörter stimmen nicht überein.";
+                      }
+                      return null;
+                    },
+                  ),
+                  TextFormField(
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(),
+                      labelText: "Passwort wiederholen",
+                      hintText: "Geben sie das Passwort erneut ein.",
+                    ),
+                    obscureText: true,
+                    controller: _passwordReplyCtrl,
+                    autovalidateMode: AutovalidateMode.onUserInteraction,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return "Das Feld muss befüllt werden.";
+                      }
+                      if (value.length < 8) {
+                        return "Das Password muss mehr als 8 Zeichen enthalten.";
+                      }
+                      if (!reSign.hasMatch(value)) {
+                        return "Password muss Sonderzeichen enhalten.";
+                      }
+                      if (!reLowerCase.hasMatch(value)) {
+                        return "Password muss kleine Buchstaben enthalten.";
+                      }
+                      if (!reUppercase.hasMatch(value)) {
+                        return "Password muss große Buchstaben enhalten.";
+                      }
+                      if (!reDigits.hasMatch(value)) {
+                        return "Password muss Zahlen enhalten.";
+                      }
+                      if (_passwordCtrl.text != _passwordReplyCtrl.text) {
+                        return "die Passwörter stimmen nicht überein.";
                       }
                       return null;
                     },

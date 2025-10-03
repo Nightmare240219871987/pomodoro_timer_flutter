@@ -35,4 +35,9 @@ class FirebaseAuthRepository implements AuthRepository {
       password: password,
     );
   }
+
+  @override
+  Future<String> getCurrentUserId() async {
+    return FirebaseAuth.instance.currentUser!.uid;
+  }
 }
