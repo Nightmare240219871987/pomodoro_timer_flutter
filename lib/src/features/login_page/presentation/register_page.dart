@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
+import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class RegisterPage extends StatefulWidget {
-  AuthRepository auth;
-  RegisterPage({super.key, required this.auth});
+  const RegisterPage({super.key});
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -23,6 +23,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AuthRepository auth = context.read<FirebaseAuthRepository>();
     return Scaffold(
       appBar: AppBar(title: Text("Registrierung")),
       body: SafeArea(
@@ -125,7 +126,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                   ElevatedButton(
                     onPressed: () async {
-                      await widget.auth.createUserWithEmailAndPassword(
+                      await auth.createUserWithEmailAndPassword(
                         _emailCtrl.text,
                         _passwordCtrl.text,
                       );

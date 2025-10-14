@@ -5,7 +5,7 @@ import 'package:pomodoro_timer_flutter/src/common/task.dart';
 import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 
 class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
-  ValueNotifier<List<Task>> taskList = ValueNotifier([]);
+  List<Task> taskList = [];
   bool isStreamisRunning = true;
 
   @override
@@ -25,10 +25,12 @@ class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
   @override
   Future<List<Task>> getTasks() async {
     List<Task> tasks = [];
+
     QuerySnapshot<Map<String, dynamic>> list = await FirebaseFirestore.instance
         .collection("tasks")
         .where("ownerId", isEqualTo: FirebaseAuth.instance.currentUser!.uid)
         .get();
+
     for (QueryDocumentSnapshot doc in list.docs) {
       tasks.add(
         Task(
@@ -40,7 +42,8 @@ class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
         ),
       );
     }
-    taskList.value = tasks;
+    tasks[0].isMarked = true;
+    taskList = tasks;
     notifyListeners();
     return tasks;
   }
@@ -60,16 +63,29 @@ class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
   @override
   void initialize() {
     getTasks();
+    notifyListeners();
   }
 
   @override
-  void setTaskMarked(String id) {
-    for (int i = 0; i < taskList.value.length; i++) {
-      if (taskList.value[i].id == id) {
-        taskList.value[i].isMarked = true;
-      } else {
-        taskList.value[i].isMarked = false;
+  void setTaskMarked(int index, bool marked) {
+    for (int i = 0; i < taskList.length; i++) {
+      if (i == index) {
+        taskList[i].isMarked = true;
+        continue;
+      }
+      taskList[i].isMarked = false;
+    }
+    notifyListeners();
+  }
+
+  @override
+  Task? getTaskMarked() {
+    Task? t;
+    for (int i = 0; i < taskList.length; i++) {
+      if (taskList[i].isMarked) {
+        t = taskList[i];
       }
     }
+    return t;
   }
 }

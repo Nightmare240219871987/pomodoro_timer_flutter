@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/login_page/presentation/register_page.dart';
+import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class LoginPage extends StatefulWidget {
-  AuthRepository auth;
-  LoginPage({super.key, required this.auth});
+  const LoginPage({super.key});
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -27,6 +29,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final AuthRepository auth = context.read<FirebaseAuthRepository>();
+    final DatabaseRepository db = context.read<FirestoreRepository>();
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -105,10 +109,11 @@ class _LoginPageState extends State<LoginPage> {
                             ? null
                             : () async {
                                 try {
-                                  await widget.auth.signInWithEmailAndPassword(
+                                  await auth.signInWithEmailAndPassword(
                                     _emailCtrl.text,
                                     _passwordCtrl.text,
                                   );
+                                  await db.getTasks();
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
@@ -138,8 +143,7 @@ class _LoginPageState extends State<LoginPage> {
                       if (context.mounted) {
                         result = await Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) =>
-                                RegisterPage(auth: widget.auth),
+                            builder: (context) => RegisterPage(),
                           ),
                         );
                       }

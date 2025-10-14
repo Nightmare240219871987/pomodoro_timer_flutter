@@ -1,17 +1,16 @@
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
-import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/pomodoro_timer/presentation/pomodoro.dart';
-import 'package:pomodoro_timer_flutter/src/features/settings/presentation/settings.dart';
+import 'package:pomodoro_timer_flutter/src/features/settings/presentation/settings.dart'
+    as s;
 import 'package:pomodoro_timer_flutter/src/features/task/presentation/add_task.dart';
 import 'package:pomodoro_timer_flutter/src/features/task/presentation/task_page.dart';
+import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class LandingPage extends StatefulWidget {
-  AuthRepository auth;
-  DatabaseRepository db;
-  LandingPage({super.key, required this.auth, required this.db});
+  const LandingPage({super.key});
 
   @override
   State<LandingPage> createState() => _LandingPageState();
@@ -19,32 +18,33 @@ class LandingPage extends StatefulWidget {
 
 class _LandingPageState extends State<LandingPage> {
   final List<Widget> _pages = [];
-  int _currentPage = 0;
+  int _currentPage = 1;
   @override
   void initState() {
-    widget.db.initialize();
     _pages.add(Pomodoro());
-    _pages.add(TaskPage(db: widget.db));
-    _pages.add(Settings());
+    _pages.add(TaskPage());
+    _pages.add(s.Settings());
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
+    final AuthRepository auth = context.read<FirebaseAuthRepository>();
     return Scaffold(
       appBar: AppBar(
         title: const Text("Pomodoro Timer"),
         actions: [
           IconButton(
             onPressed: () async {
-              await widget.auth.signOut();
+              await auth.signOut();
             },
             icon: Icon(Icons.logout),
           ),
         ],
       ),
-      body: _pages[_currentPage],
+      body: IndexedStack(index: _currentPage, children: _pages),
       bottomNavigationBar: CurvedNavigationBar(
+        index: _currentPage,
         onTap: (value) => setState(() {
           _currentPage = value;
         }),
@@ -62,7 +62,7 @@ class _LandingPageState extends State<LandingPage> {
                   result = await Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
-                        return AddTask(db: widget.db, auth: widget.auth);
+                        return AddTask();
                       },
                     ),
                   );

@@ -1,7 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class FirebaseAuthRepository implements AuthRepository {
+class FirebaseAuthRepository extends ChangeNotifier implements AuthRepository {
   @override
   Future<void> signInWithEmailAndPassword(String email, String password) async {
     await FirebaseAuth.instance.signInWithEmailAndPassword(
@@ -37,7 +38,10 @@ class FirebaseAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<String> getCurrentUserId() async {
-    return FirebaseAuth.instance.currentUser!.uid;
+  Future<String?> getCurrentUserId() async {
+    if (FirebaseAuth.instance.currentUser != null) {
+      return FirebaseAuth.instance.currentUser!.uid;
+    }
+    return null;
   }
 }
