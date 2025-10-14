@@ -18,7 +18,6 @@ class _TaskPageState extends State<TaskPage> {
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          Text("ToDo´s"),
           Consumer<FirestoreRepository>(
             builder: (context, value, child) {
               return Expanded(
@@ -29,10 +28,6 @@ class _TaskPageState extends State<TaskPage> {
                       child: Padding(
                         padding: const EdgeInsets.all(8.0),
                         child: ListTile(
-                          subtitleTextStyle: TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.bold,
-                          ),
                           leading: SizedBox(
                             width: 90,
                             child: Text(db.taskList[index].title),
@@ -47,7 +42,9 @@ class _TaskPageState extends State<TaskPage> {
                                   size: 14,
                                   color: db.taskList[index].isMarked
                                       ? Colors.red
-                                      : Colors.black,
+                                      : Theme.of(
+                                          context,
+                                        ).listTileTheme.iconColor,
                                 ),
                                 onPressed: () {
                                   db.setTaskMarked(index, true);

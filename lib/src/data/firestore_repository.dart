@@ -42,7 +42,12 @@ class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
         ),
       );
     }
-    tasks[0].isMarked = true;
+    try {
+      tasks[0].isMarked = true;
+    } catch (e) {
+      null;
+    }
+
     taskList = tasks;
     notifyListeners();
     return tasks;
