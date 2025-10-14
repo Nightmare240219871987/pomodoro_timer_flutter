@@ -6,6 +6,7 @@ import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
+import 'package:pomodoro_timer_flutter/src/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 
 Future<void> main() async {
@@ -22,6 +23,7 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => auth as FirebaseAuthRepository),
         ChangeNotifierProvider(create: (_) => (db as FirestoreRepository)),
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
       ],
       child: App(),
     ),

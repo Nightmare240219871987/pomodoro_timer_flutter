@@ -4,6 +4,7 @@ import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/landing/presentation/landing_page.dart';
 import 'package:pomodoro_timer_flutter/src/features/login_page/presentation/login_page.dart';
 import 'package:provider/provider.dart';
+import 'package:pomodoro_timer_flutter/src/theme/theme_provider.dart';
 
 // ignore: must_be_immutable
 class App extends StatelessWidget {
@@ -12,16 +13,20 @@ class App extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     AuthRepository auth = context.read<FirebaseAuthRepository>();
-    return MaterialApp(
-      key: UniqueKey(),
-      showPerformanceOverlay: false,
-      debugShowCheckedModeBanner: false,
-      home: StreamBuilder(
-        stream: auth.authStateChanged(),
-        builder: (context, snapshot) {
-          return snapshot.data == null ? LoginPage() : LandingPage();
-        },
-      ),
+
+    return Consumer<ThemeProvider>(
+      builder: (context, value, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: value.currentTheme,
+          home: StreamBuilder(
+            stream: auth.authStateChanged(),
+            builder: (context, snapshot) {
+              return snapshot.data == null ? LoginPage() : LandingPage();
+            },
+          ),
+        );
+      },
     );
   }
 }

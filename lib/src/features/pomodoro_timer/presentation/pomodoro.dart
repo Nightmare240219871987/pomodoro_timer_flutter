@@ -66,8 +66,19 @@ class _PomodoroState extends State<Pomodoro> {
                   key: ValueKey(_timerStream),
                   stream: _timerStream,
                   builder: (context, snapshot) {
-                    late Task t;
-                    t = value.getTaskMarked()!;
+                    Task? t;
+                    if (value.taskList.isNotEmpty) {
+                      t = value.getTaskMarked()!;
+                    }
+
+                    t ??= Task(
+                      id: "",
+                      title: "",
+                      time: 0,
+                      isMarked: true,
+                      ownerId: "",
+                    );
+
                     if (snapshot.hasData) {
                       return Text(
                         "${Utils.getMinutesFromDouble(isRunningTimer ? snapshot.data! : t.time.toDouble())} Min ${Utils.getSecondsFromDouble(isRunningTimer ? snapshot.data! : 0)} Sek",
@@ -132,7 +143,7 @@ class _PomodoroState extends State<Pomodoro> {
                                         TextButton(
                                           onPressed: () {
                                             _timer = Timer(
-                                              time: 1,
+                                              time: 5,
                                               onFinished: onFinishedPause,
                                               onCancel: null,
                                             );
@@ -147,7 +158,7 @@ class _PomodoroState extends State<Pomodoro> {
                                         TextButton(
                                           onPressed: () {
                                             _timer = Timer(
-                                              time: 1,
+                                              time: 5,
                                               onFinished: onFinishedPause,
                                               onCancel: null,
                                             );
@@ -202,8 +213,6 @@ class _PomodoroState extends State<Pomodoro> {
       onFinished: null,
       onCancel: null,
     );
-
-    // ich muss immernoch zweimal auf den button drücken damit der Timer wieder los läuft
     setState(() {});
   }
 }
