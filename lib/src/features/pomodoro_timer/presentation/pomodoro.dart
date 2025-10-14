@@ -207,6 +207,4 @@ class _PomodoroState extends State<Pomodoro> {
       _timer = null;
     });
   }
-
-  void onCancelPause() {}
 }
