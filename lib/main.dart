@@ -6,11 +6,24 @@ import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
+import 'package:provider/provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  AuthRepository auth = FirebaseAuthRepository();
-  DatabaseRepository db = FirestoreRepository();
-  runApp(App(auth: auth, db: db));
+  final DatabaseRepository db = FirestoreRepository();
+  final AuthRepository auth = FirebaseAuthRepository();
+  if (await auth.getCurrentUserId() != null) {
+    await db.getTasks();
+  }
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => auth as FirebaseAuthRepository),
+        ChangeNotifierProvider(create: (_) => (db as FirestoreRepository)),
+      ],
+      child: App(),
+    ),
+  );
 }

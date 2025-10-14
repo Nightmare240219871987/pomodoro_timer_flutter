@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
-import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/features/landing/presentation/landing_page.dart';
 import 'package:pomodoro_timer_flutter/src/features/login_page/presentation/login_page.dart';
+import 'package:provider/provider.dart';
 
 // ignore: must_be_immutable
 class App extends StatelessWidget {
-  AuthRepository auth;
-  DatabaseRepository db;
-  App({super.key, required this.auth, required this.db});
+  const App({super.key});
 
   @override
   Widget build(BuildContext context) {
+    AuthRepository auth = context.read<FirebaseAuthRepository>();
     return MaterialApp(
       key: UniqueKey(),
       showPerformanceOverlay: false,
@@ -19,9 +19,7 @@ class App extends StatelessWidget {
       home: StreamBuilder(
         stream: auth.authStateChanged(),
         builder: (context, snapshot) {
-          return snapshot.data == null
-              ? LoginPage(auth: auth)
-              : LandingPage(auth: auth, db: db);
+          return snapshot.data == null ? LoginPage() : LandingPage();
         },
       ),
     );

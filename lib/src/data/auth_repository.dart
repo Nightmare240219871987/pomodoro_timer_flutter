@@ -5,5 +5,5 @@ abstract class AuthRepository {
   Stream<User?> authStateChanged();
   Future<void> signOut();
   Future<void> createUserWithEmailAndPassword(String email, String password);
-  Future<String> getCurrentUserId();
+  Future<String?> getCurrentUserId();
 }

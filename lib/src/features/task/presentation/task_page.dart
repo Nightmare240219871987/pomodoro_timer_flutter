@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
+import 'package:provider/provider.dart';
 
-// ignore: must_be_immutable
 class TaskPage extends StatefulWidget {
-  DatabaseRepository db;
-  TaskPage({super.key, required this.db});
+  const TaskPage({super.key});
 
   @override
   State<TaskPage> createState() => _TaskPageState();
@@ -14,17 +12,17 @@ class TaskPage extends StatefulWidget {
 class _TaskPageState extends State<TaskPage> {
   @override
   Widget build(BuildContext context) {
+    final FirestoreRepository db = context.read<FirestoreRepository>();
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
           Text("ToDo´s"),
-          ValueListenableBuilder(
-            valueListenable: (widget.db as FirestoreRepository).taskList,
-            builder: (context, value, _) {
+          Consumer<FirestoreRepository>(
+            builder: (context, value, child) {
               return Expanded(
                 child: ListView.builder(
-                  itemCount: value.length,
+                  itemCount: db.taskList.length,
                   itemBuilder: (context, index) {
                     return Card(
                       child: Padding(
@@ -35,20 +33,33 @@ class _TaskPageState extends State<TaskPage> {
                             fontWeight: FontWeight.bold,
                           ),
                           leading: SizedBox(
-                            width: 120,
-                            child: Text(value[index].title),
+                            width: 90,
+                            child: Text(db.taskList[index].title),
                           ),
-                          subtitle: Text("${value[index].time} Min"),
+                          subtitle: Text("${db.taskList[index].time} Min"),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              IconButton(
+                                icon: Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: db.taskList[index].isMarked
+                                      ? Colors.red
+                                      : Colors.black,
+                                ),
+                                onPressed: () {
+                                  db.setTaskMarked(index, true);
+                                  setState(() {});
+                                },
+                              ),
                               IconButton(
                                 onPressed: null,
                                 icon: Icon(Icons.edit),
                               ),
                               IconButton(
                                 onPressed: () async {
-                                  await widget.db.deleteTask(value[index].id);
+                                  await db.deleteTask(db.taskList[index].id);
                                 },
                                 icon: Icon(Icons.delete, color: Colors.red),
                               ),
@@ -67,7 +78,3 @@ class _TaskPageState extends State<TaskPage> {
     );
   }
 }
-/*
-
-
- */
