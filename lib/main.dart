@@ -6,6 +6,7 @@ import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/database_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/shared_prefs.dart';
 import 'package:pomodoro_timer_flutter/src/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +15,8 @@ Future<void> main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final DatabaseRepository db = FirestoreRepository();
   final AuthRepository auth = FirebaseAuthRepository();
+  final SharedPrefs prefs = SharedPrefs();
+  await prefs.initialize();
   if (await auth.getCurrentUserId() != null) {
     await db.getTasks();
   }
@@ -23,7 +26,8 @@ Future<void> main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => auth as FirebaseAuthRepository),
         ChangeNotifierProvider(create: (_) => (db as FirestoreRepository)),
-        ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => prefs),
       ],
       child: App(),
     ),
