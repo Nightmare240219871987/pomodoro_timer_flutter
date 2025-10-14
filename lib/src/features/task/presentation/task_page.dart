@@ -54,7 +54,7 @@ class _TaskPageState extends State<TaskPage> {
                                 },
                               ),
                               IconButton(
-                                onPressed: null,
+                                onPressed: () {},
                                 icon: Icon(Icons.edit),
                               ),
                               IconButton(

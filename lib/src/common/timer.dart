@@ -7,11 +7,18 @@ class Timer {
   void Function()? onCancel;
   Timer({required this.time, this.onFinished, this.onCancel});
 
+  Stream<double> setTimer(int time) async* {
+    this.time = time;
+    elapsedTime = 0;
+    isRunning = false;
+    yield time.toDouble();
+  }
+
   Stream<double> startTimer() async* {
     startTime = DateTime.now();
     isRunning = true;
     int maxTime = time * 60000;
-    while (elapsedTime < maxTime) {
+    while (elapsedTime < maxTime && isRunning) {
       await Future.delayed(Duration(milliseconds: 100));
       elapsedTime = DateTime.now().difference(startTime!).inMilliseconds;
       double availableTime = (maxTime - elapsedTime) / 60000;
