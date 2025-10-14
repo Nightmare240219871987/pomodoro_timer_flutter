@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/firestore_repository.dart';
+import 'package:pomodoro_timer_flutter/src/features/task/presentation/edit_task.dart';
 import 'package:provider/provider.dart';
 
 class TaskPage extends StatefulWidget {
@@ -54,7 +55,21 @@ class _TaskPageState extends State<TaskPage> {
                                 },
                               ),
                               IconButton(
-                                onPressed: () {},
+                                onPressed: () async {
+                                  String result = await Navigator.of(context)
+                                      .push(
+                                        MaterialPageRoute(
+                                          builder: (context) => EditTask(
+                                            task: db.taskList[index],
+                                          ),
+                                        ),
+                                      );
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(result)),
+                                    );
+                                  }
+                                },
                                 icon: Icon(Icons.edit),
                               ),
                               IconButton(

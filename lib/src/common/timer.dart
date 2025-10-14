@@ -7,13 +7,6 @@ class Timer {
   void Function()? onCancel;
   Timer({required this.time, this.onFinished, this.onCancel});
 
-  Stream<double> setTimer(int time) async* {
-    this.time = time;
-    elapsedTime = 0;
-    isRunning = false;
-    yield time.toDouble();
-  }
-
   Stream<double> startTimer() async* {
     startTime = DateTime.now();
     isRunning = true;
@@ -35,7 +28,7 @@ class Timer {
     }
   }
 
-  void stopTimer() {
+  Future<void> stopTimer() async {
     elapsedTime = 0;
     isRunning = false;
     if (onCancel != null) {
