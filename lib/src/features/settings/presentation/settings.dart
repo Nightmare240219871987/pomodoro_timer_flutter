@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pomodoro_timer_flutter/src/data/auth_repository.dart';
 import 'package:pomodoro_timer_flutter/src/data/firebase_auth_repository.dart';
+import 'package:pomodoro_timer_flutter/src/data/shared_prefs.dart';
 import 'package:pomodoro_timer_flutter/src/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -13,12 +14,18 @@ class Settings extends StatefulWidget {
 }
 
 class _SettingsState extends State<Settings> {
+  bool _firstBuild = true;
   bool _switchState = false;
 
   @override
   Widget build(BuildContext context) {
     AuthRepository auth = context.read<FirebaseAuthRepository>();
     ThemeProvider themeProvider = context.read<ThemeProvider>();
+    SharedPrefs prefs = context.read<SharedPrefs>();
+    if (_firstBuild) {
+      _switchState = prefs.readDarkMode();
+      _firstBuild = false;
+    }
     return Column(
       children: [
         ListTile(
@@ -28,6 +35,7 @@ class _SettingsState extends State<Settings> {
             onChanged: (value) {
               _switchState = value;
               themeProvider.setThemeMode(value);
+              prefs.writeDarkMode(value);
               setState(() {});
             },
           ),
