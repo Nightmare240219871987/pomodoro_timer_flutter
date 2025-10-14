@@ -63,13 +63,14 @@ class _PomodoroState extends State<Pomodoro> {
             Consumer<FirestoreRepository>(
               builder: (context, value, child) {
                 return StreamBuilder(
+                  key: ValueKey(_timerStream),
                   stream: _timerStream,
                   builder: (context, snapshot) {
                     late Task t;
                     t = value.getTaskMarked()!;
                     if (snapshot.hasData) {
                       return Text(
-                        """${Utils.getMinutesFromDouble(snapshot.data!)} Min ${Utils.getSecondsFromDouble(snapshot.data!)} Sek""",
+                        "${Utils.getMinutesFromDouble(isRunningTimer ? snapshot.data! : t.time.toDouble())} Min ${Utils.getSecondsFromDouble(isRunningTimer ? snapshot.data! : 0)} Sek",
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -96,12 +97,10 @@ class _PomodoroState extends State<Pomodoro> {
                   ? null
                   : () async {
                       if (isRunningTimer && _timer != null) {
-                        _timer!.stopTimer();
+                        await _timer!.stopTimer();
                         _timer = null;
-                        setState(() {
-                          isRunningTimer = false;
-                        });
-
+                        isRunningTimer = false;
+                        setState(() {});
                         return;
                       }
                       Task? task;
@@ -113,7 +112,7 @@ class _PomodoroState extends State<Pomodoro> {
                           }
                         }
                       }
-                      if (_timer == null) {
+                      if (!isRunningTimer) {
                         _timer = Timer(
                           time: task != null ? task.time : 0,
                           onFinished: () {
@@ -177,7 +176,7 @@ class _PomodoroState extends State<Pomodoro> {
                         _timerStream = _timer!.startTimer();
                         isRunningTimer = true;
                       } else {
-                        _timer!.stopTimer();
+                        await _timer!.stopTimer();
                         _timer = null;
                         isRunningTimer = false;
                       }
@@ -191,20 +190,20 @@ class _PomodoroState extends State<Pomodoro> {
     );
   }
 
-  void onFinishedPause() {
-    playSound();
-    _timer!.stopTimer();
+  Future<void> onFinishedPause() async {
+    await playSound();
+    await _timer!.stopTimer();
+    _timer = null;
+    _timerStream = null;
+    isPause = false;
     isRunningTimer = false;
     _timer = Timer(
       time: _db.getTaskMarked()!.time,
       onFinished: null,
       onCancel: null,
     );
-    _timerStream = _timer!.setTimer(_db.getTaskMarked()!.time);
 
-    setState(() {
-      isPause = false;
-      _timer = null;
-    });
+    // ich muss immernoch zweimal auf den button drücken damit der Timer wieder los läuft
+    setState(() {});
   }
 }

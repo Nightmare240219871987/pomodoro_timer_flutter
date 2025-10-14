@@ -7,7 +7,6 @@ abstract class DatabaseRepository {
   void initialize();
 
   Future<void> deleteTask(String id);
-  Future<void> updateTask();
+  Future<void> updateTask(String id, Task task);
   Future<void> createTask(Task t);
-  Future<void> readTask();
 }

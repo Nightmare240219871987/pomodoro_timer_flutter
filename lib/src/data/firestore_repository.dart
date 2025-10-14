@@ -49,15 +49,12 @@ class FirestoreRepository extends ChangeNotifier implements DatabaseRepository {
   }
 
   @override
-  Future<void> readTask() {
-    // TODO: implement readTask
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> updateTask() {
-    // TODO: implement updateTask
-    throw UnimplementedError();
+  Future<void> updateTask(String id, Task task) async {
+    await FirebaseFirestore.instance.collection("tasks").doc(id).update({
+      "taskTitle": task.title,
+      "taskTime": task.time,
+    });
+    notifyListeners();
   }
 
   @override
